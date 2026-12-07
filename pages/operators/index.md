@@ -46,7 +46,7 @@
    - **Purpose:** Explains the upgrades that take effect minutes after validators approve them, available from v12.0.0.
    - **Key Topics:**
      - Differences from regular and expedited upgrades
-     - Staging the binary before voting
+     - Cosmovisor settings for auto-download and backups
      - Monitoring the upgrade timer
 
 ---

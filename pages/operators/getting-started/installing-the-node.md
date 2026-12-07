@@ -306,7 +306,7 @@ Environment="DAEMON_NAME=exrpd"
 Environment="DAEMON_HOME=/var/lib/exrpd/.exrpd"
 Environment="DAEMON_RESTART_AFTER_UPGRADE=true"
 Environment="UNSAFE_SKIP_BACKUP=false"
-Environment="DAEMON_ALLOW_DOWNLOAD_BINARIES=false"
+Environment="DAEMON_ALLOW_DOWNLOAD_BINARIES=true"
 Environment="HOME=/var/lib/exrpd"
 ExecStart=/usr/local/bin/cosmovisor run start --home /var/lib/exrpd/.exrpd
 Restart=always
@@ -329,9 +329,11 @@ sudo systemctl start cosmovisor-exrpd
 sudo journalctl -u cosmovisor-exrpd -f
 ```
 
-With `UNSAFE_SKIP_BACKUP=false`, Cosmovisor backs up the full `data/` directory before applying each upgrade, so every upgrade can take several minutes and needs free disk space for that copy.
+With `UNSAFE_SKIP_BACKUP=false`, Cosmovisor backs up the full `data/` directory before applying each upgrade, so every upgrade can take several minutes and needs free disk space for that copy. On validators, set `UNSAFE_SKIP_BACKUP=true` unless you have measured that the copy is very fast, and take backups on another node.
 
-For upgrade operations and safer backup settings, follow [Upgrading your node](../guides/upgrading-your-node.md).
+With `DAEMON_ALLOW_DOWNLOAD_BINARIES=true`, Cosmovisor downloads the new binary at the upgrade height if you did not stage it. This matters for [immediate upgrades](../guides/immediate-upgrades.md), which can start at short notice.
+
+For upgrade operations, follow [Upgrading your node](../guides/upgrading-your-node.md).
 
 ### Option C: `docker`
 
