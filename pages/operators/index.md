@@ -40,6 +40,14 @@
      - On-chain governance process for upgrades
      - Manual upgrade steps
      - Automated upgrades with Cosmovisor (setup and usage)
+     - Upgrading to v12
+
+3. **[Immediate Upgrades](./guides/immediate-upgrades.md)**
+   - **Purpose:** Explains the upgrades that take effect minutes after validators approve them, available from v12.0.0.
+   - **Key Topics:**
+     - Differences from regular and expedited upgrades
+     - Cosmovisor settings for auto-download and backups
+     - Monitoring the upgrade timer
 
 ---
 
