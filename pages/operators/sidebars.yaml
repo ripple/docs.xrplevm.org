@@ -9,6 +9,7 @@
   items:
     - page: ./guides/interacting-with-the-node-cli.md
     - page: ./guides/upgrading-your-node.md
+    - page: ./guides/immediate-upgrades.md
 - group: Validators
   items:
     - page: ./validators/join-the-proof-of-authority.md

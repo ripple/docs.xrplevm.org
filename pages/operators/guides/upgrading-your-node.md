@@ -16,6 +16,18 @@ This guide is a security-first runbook for all run stacks:
 Upgrade heights and target versions for Mainnet/Testnet/Devnet are listed in [Networks](../resources/networks.md).
 {% /admonition %}
 
+## Upgrade types
+
+| Type      | When it takes effect                                                                                                              |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Regular   | At the height set in the proposal, after a 14-day vote on Mainnet and Testnet.                                                    |
+| Expedited | At the height set in the proposal, after a 1-day vote on Mainnet and Testnet.                                                     |
+| Immediate | About 15 minutes after the chain detects that the proposal passes. Available from `v12.0.0`, for upgrades within a major version. |
+
+For immediate upgrades, stage the binary **before you vote**. See [Immediate upgrades](./immediate-upgrades.md).
+
+Some patch releases replace the binary without an on-chain upgrade. Follow the release announcement for those.
+
 ## Critical validator safety rules
 
 Follow these rules for every validator upgrade:
@@ -224,6 +236,35 @@ docker logs -f xrplevm-node
 ```
 
 Do not keep an old validator container running in parallel.
+
+## Upgrading to v12
+
+{% admonition type="info" name="Not released yet" %}
+`v12.0.0` has no release or upgrade height yet. This section describes the `v12` code as of December 2026. Check the release notes and [Networks](../resources/networks.md) before you act.
+{% /admonition %}
+
+`v12.0.0` is a major upgrade, so it uses a regular or expedited proposal with a fixed height. It also turns on [immediate upgrades](./immediate-upgrades.md) for later `v12` releases.
+
+Before the upgrade height:
+
+1. Make sure the node runs the version that the network uses now. In December 2026, that is [`v11.5.0`](https://github.com/xrplevm/node/releases/tag/v11.5.0) on Mainnet and Testnet.
+2. Remove `--x-crisis-skip-assert-invariants` from your start command, `systemd` unit, Docker command or scripts. `v12` removes this flag, and `exrpd start` fails with `unknown flag` if it is still there.
+3. If you validate, move to [Cosmovisor](#automated-upgrades-with-cosmovisor) if you do not use it yet. Immediate upgrades depend on it.
+4. Stage the release binary in `cosmovisor/upgrades/v12.0.0/bin/exrpd`. Do not start it before the upgrade height. The `v12` code depends on a private repository, so use the release binary or Docker image instead of building from source.
+
+Check these changes if you have scripts or tools that send Cosmos transactions:
+
+- The `authz` and `feegrant` modules are removed. Votes sent through an `authz` grant and transactions with a fee granter stop working.
+- Only accounts with active stake can vote. A jailed validator cannot vote until it is active again.
+- Weighted votes and `gov` `v1beta1` transactions are rejected. Use `exrpd tx gov vote`, which sends a `gov` `v1` vote.
+
+After the upgrade, complete the [post-upgrade validation](#7-post-upgrade-validation) and check that immediate upgrades are on:
+
+```bash
+exrpd query fastupgrade params -o json
+```
+
+The output should include `"enabled":true`.
 
 ## Hotfix recovery runbook (only for impacted existing nodes)
 
